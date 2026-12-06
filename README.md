@@ -70,6 +70,7 @@ POSTGRES_USER=postgres
 POSTGRES_PASSWORD=choose-a-strong-password
 SECRET_KEY=replace-with-a-random-secret-of-at-least-32-characters
 FRONTEND_URL=http://localhost:5173
+TRUST_PROXY=0
 ```
 
 `PORT` and `NODE_ENV` are optional; the API defaults to `3000` and `development`.

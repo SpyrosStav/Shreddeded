@@ -1,6 +1,10 @@
 import type { ErrorRequestHandler, NextFunction, Request, Response } from "express";
-import { ForeignKeyConstraintError, UniqueConstraintError, ValidationError } from "sequelize";
+import { DatabaseError, ForeignKeyConstraintError, UniqueConstraintError, ValidationError } from "sequelize";
 import { AppError } from "../errors/AppError.js";
+
+// Postgres errors caused by bad client input: invalid text/uuid, numeric overflow,
+// string too long, not-null violation, bad datetime
+const CLIENT_DATA_ERRORS = new Set(["22P02", "22003", "22001", "23502", "22007", "22008"]);
 
 export const errorHandler: ErrorRequestHandler = (err, req: Request, res: Response, next: NextFunction) => {
     console.error(err);
@@ -24,6 +28,13 @@ export const errorHandler: ErrorRequestHandler = (err, req: Request, res: Respon
 
     if (err instanceof ForeignKeyConstraintError) {
         return res.status(400).json({ message: "Invalid reference" });
+    }
+
+    if (err instanceof DatabaseError) {
+        const code = (err.parent as { code?: string }).code;
+        if (code && CLIENT_DATA_ERRORS.has(code)) {
+            return res.status(400).json({ message: "Invalid data" });
+        }
     }
 
     if (err instanceof AppError) {

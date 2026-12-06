@@ -11,7 +11,7 @@ export const login = async (emailOrUsername: string, password: string): Promise<
     }
 
     const passwordMatches = await bcrypt.compare(
-        password,
+        password.trim(),
         user.passwordHash
     );
 

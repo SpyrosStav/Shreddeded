@@ -1,21 +1,22 @@
 import { extendZodWithOpenApi } from "@asteasolutions/zod-to-openapi";
 import { z } from "zod";
+import { paginationQuerySchema } from "../../utils/pagination.schema.js";
 
 extendZodWithOpenApi(z);
 
 export const foodParamsSchema = z.object({
-    id: z.string().describe("Food id"),
+    id: z.uuid().describe("Food id"),
 });
 
 export const foodSchema = z.object({
-    id: z.string(),
-    name: z.string(),
-    calories: z.coerce.number().int().nullable(),
-    protein: z.coerce.number().nullable(),
-    carbs: z.coerce.number().nullable(),
-    fat: z.coerce.number().nullable(),
-    fiber: z.coerce.number().nullable(),
-    userId: z.string().nullable(),
+    id: z.uuid(),
+    name: z.string().trim().min(1).max(100),
+    calories: z.number().int().min(0).nullable(),
+    protein: z.number().min(0).max(100).nullable(),
+    carbs: z.number().min(0).max(100).nullable(),
+    fat: z.number().min(0).max(100).nullable(),
+    fiber: z.number().min(0).max(100).nullable(),
+    userId: z.uuid().nullable(),
 });
 
 export const foodCreateSchema = foodSchema.omit({ id: true, userId: true })
@@ -29,13 +30,10 @@ export const foodCreateSchema = foodSchema.omit({ id: true, userId: true })
 
 export const foodUpdateSchema = foodCreateSchema.partial();
 
-export const foodQuerySchema = z.object({
-    userId: z.uuid().optional().describe("Filter by user id"),
-    name: z.string().optional().describe("Filter by food name"),
-    limit: z.coerce.number().int().positive().max(100).optional().describe("Maximum results"),
-    offset: z.coerce.number().int().nonnegative().optional().describe("Results to skip"),
+export const foodQuerySchema = paginationQuerySchema.extend({
+    userId: z.uuid().optional(),
+    name: z.string().optional(),
     sortBy: z.enum(["name", "calories", "protein", "carbs", "fat", "fiber"]).optional(),
-    sortDirection: z.enum(["ASC", "DESC"]).optional(),
 });
 
 export type FoodParams = z.infer<typeof foodParamsSchema>;

@@ -7,6 +7,7 @@ import helmet from "helmet";
 import pg from "pg";
 import swaggerUi from "swagger-ui-express";
 import sequelize from "./config/db.js";
+import "./associations.js";
 import { env } from "./config/env.js";
 import { errorHandler } from "./middleware/errorHandler.js";
 import { logger } from "./middleware/logger.js";
@@ -16,11 +17,20 @@ import routes from "./routes.js";
 import { swaggerSpec } from "./swagger.js";
 
 const app = express();
+
 const PORT = env.PORT || 3000;
-const pgPool = new pg.Pool({ connectionString: process.env.DATABASE_URL });
+
+const pgPool = new pg.Pool({
+    host: env.POSTGRES_HOST,
+    port: env.POSTGRES_PORT,
+    database: env.POSTGRES_DB,
+    user: env.POSTGRES_USER,
+    password: env.POSTGRES_PASSWORD
+});
+
 const globalLimiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: 300 });
 
-app.set("trust proxy", 1);
+app.set("trust proxy", env.TRUST_PROXY);
 
 app.use(cors({
     origin: env.FRONTEND_URL,
@@ -36,13 +46,13 @@ app.use(express.json());
 app.use(
     session({
         store: new (pgSession(session))({ pool: pgPool }),
-        secret: process.env.SECRET_KEY as string,
+        secret: env.SECRET_KEY,
         resave: false,
         saveUninitialized: false,
         cookie: {
             maxAge: 3600 * 1000,
             httpOnly: true,
-            secure: process.env.NODE_ENV === "production",
+            secure: env.NODE_ENV === "production",
             sameSite: "lax",
         },
     })
@@ -63,7 +73,7 @@ const swaggerOptions = {
         return aOrder - bOrder;
     },
 };
-if (env.NODE_ENV !== "production") {
+if (env.NODE_ENV === "development") {
     app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerSpec, { swaggerOptions }));
 }
 

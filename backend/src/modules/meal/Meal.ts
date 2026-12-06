@@ -1,4 +1,5 @@
-import { DataTypes, Model, type CreationOptional, type InferAttributes, type InferCreationAttributes } from "sequelize";
+import { DataTypes, Model, type CreationOptional, type InferAttributes, type InferCreationAttributes, type NonAttribute } from "sequelize";
+import type MealItem from "./MealItem.js";
 import sequelize from "../../config/db.js";
 
 class Meal extends Model<
@@ -11,6 +12,7 @@ class Meal extends Model<
     declare userId: string;
     declare createdAt: CreationOptional<Date>;
     declare updatedAt: CreationOptional<Date>;
+    declare items?: NonAttribute<MealItem[]>;
 }
 
 Meal.init(
@@ -30,7 +32,7 @@ Meal.init(
         },
         userId: {
             type: DataTypes.UUID,
-            allowNull: true,
+            allowNull: false,
             field: "user_id",
         },
         createdAt: {

@@ -30,7 +30,7 @@ export const findByEmailOrUsername = async (emailOrUsername: string): Promise<Us
     return User.findOne({
         where: {
             [Op.or]: [
-                { email: emailOrUsername },
+                { email: emailOrUsername.toLowerCase() },
                 { username: emailOrUsername }
             ]
         },

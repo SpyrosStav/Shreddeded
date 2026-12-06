@@ -29,23 +29,23 @@ Food.init(
             allowNull: false,
         },
         calories: {
-            type: DataTypes.FLOAT,
+            type: DataTypes.DOUBLE,
             allowNull: true,
         },
         protein: {
-            type: DataTypes.FLOAT,
+            type: DataTypes.DOUBLE,
             allowNull: true,
         },
         carbs: {
-            type: DataTypes.FLOAT,
+            type: DataTypes.DOUBLE,
             allowNull: true,
         },
         fat: {
-            type: DataTypes.FLOAT,
+            type: DataTypes.DOUBLE,
             allowNull: true,
         },
         fiber: {
-            type: DataTypes.FLOAT,
+            type: DataTypes.DOUBLE,
             allowNull: true,
         },
         userId: {

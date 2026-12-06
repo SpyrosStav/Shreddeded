@@ -1,4 +1,4 @@
-import type { SessionUser } from "./auth.types.js";
+import type { SessionUser } from "../modules/auth/auth.types.js";
 
 declare global {
     namespace Express {

@@ -11,7 +11,9 @@ export const findById = async (req: Request, res: Response, next: NextFunction) 
     try {
 
         const params = req.validated!.params as FoodParams;
-        const food = await foodService.findById(params.id);
+        const user = req.context.user!;
+
+        const food = await foodService.findById(params.id, user);
 
         res.json(food);
 

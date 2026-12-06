@@ -9,10 +9,11 @@ import { compact } from "../../utils/compact.js";
 export const findById = async (req: Request, res: Response, next: NextFunction) => {
     try {
         const params = req.validated!.params as UserParams;
+        const user = req.context.user!;
 
-        const user = await userService.findById(params.id);
+        const userResponse = await userService.findById(params.id, user);
 
-        res.json(user);
+        res.json(userResponse);
 
     } catch (err) {
         next(err);

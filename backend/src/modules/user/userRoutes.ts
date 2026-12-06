@@ -2,6 +2,7 @@ import { Router } from "express";
 import { Role } from "../../enums/roles.js";
 import { authenticate } from "../../middleware/authenticate.js";
 import { authorizeRole } from "../../middleware/authorizeRole.js";
+import { signupLimiter } from "../../middleware/signupLimiter.js";
 import { validate } from "../../middleware/validateRequest.js";
 import { createUserRequestSchema, updateUserRequestSchema, userParamsSchema, userQuerySchema } from "./user.validation.js";
 import { add, findByCriteria, findById, remove, update } from "./userController.js";
@@ -15,7 +16,7 @@ router.get("/:id", authenticate, validate({ params: userParamsSchema }), findByI
 router.get("/", authenticate, authorizeRole(Role.ADMIN), validate({ query: userQuerySchema }), findByCriteria);
 
 // Create
-router.post("/", validate({ body: createUserRequestSchema }), add);
+router.post("/", signupLimiter, validate({ body: createUserRequestSchema }), add);
 
 // Update
 router.put("/:id", authenticate, validate({ params: userParamsSchema, body: updateUserRequestSchema }), update);

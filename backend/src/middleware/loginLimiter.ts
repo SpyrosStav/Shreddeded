@@ -6,4 +6,5 @@ export const loginLimiter = rateLimit({
     message: { message: "Too many login attempts, please try again later" },
     standardHeaders: true,
     legacyHeaders: false,
+    skipSuccessfulRequests: true
 });

@@ -9,9 +9,14 @@ import type { UserCreate, UserUpdate } from "./user.validation.js";
 import * as userRepository from "./userRepository.js";
 import type User from "./User.js";
 
-export const findById = async (id: string): Promise<UserAttributes> => {
-    const user = await userRepository.findById(id);
-    return toPublicUser(user);
+export const findById = async (id: string, user: SessionUser): Promise<UserAttributes> => {
+    const existingUserById = await userRepository.findById(id);
+
+    if (existingUserById.id !== user.id && user.role !== Role.ADMIN) {
+        throw new ForbiddenError();
+    }
+
+    return toPublicUser(existingUserById);
 }
 
 export const findByCriteria = async (criteria: UserCriteria, options: QueryOptions): Promise<PaginatedResult<UserAttributes>> => {

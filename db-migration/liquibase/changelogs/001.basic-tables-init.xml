@@ -26,10 +26,12 @@
             <column name="last_name" type="VARCHAR(100)" />
             <column name="date_of_birth" type="DATE" />
             <column name="sex" type="VARCHAR(10)" />
-            <column name="height_cm" type="NUMERIC(5,2)" />
+            <column name="height_cm" type="INTEGER" />
             <column name="created_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP" />
             <column name="updated_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP" />
         </createTable>
+
+        <sql>CREATE UNIQUE INDEX uq_users_email_lower ON users (LOWER(email));</sql>
     </changeSet>
 
     <!-- Create Weight Log Table -->

@@ -2,41 +2,43 @@ import { extendZodWithOpenApi } from "@asteasolutions/zod-to-openapi";
 import { z } from "zod";
 import { Role } from "../../enums/roles.js";
 import { Sex } from "../../enums/sexes.js";
+import { paginationQuerySchema } from "../../utils/pagination.schema.js";
 
 extendZodWithOpenApi(z);
 
 //Request Schemas
 export const userParamsSchema = z.object({
-    id: z.string().describe("User id")
+    id: z.uuid().describe("User id")
 });
 
 export const createUserRequestSchema = z.object({
-    email: z.email("Invalid email address"),
+    email: z.email("Invalid email address").max(100).toLowerCase(),
     username: z.string()
         .trim()
+        .regex(/^[a-zA-Z0-9_.-]+$/)
         .min(3, "Username must be at least 3 characters")
         .max(50, "Username cannot exceed 50 characters"),
     password: z.string()
         .trim()
-        .min(8, "Password must be at least 8 characters"),
-    firstName: z.string().optional(),
-    lastName: z.string().optional(),
+        .min(8, "Password must be at least 8 characters")
+        .refine(p => Buffer.byteLength(p, "utf8") <= 72, "Password is too long"),
+    firstName: z.string().max(100).optional(),
+    lastName: z.string().max(100).optional(),
     dateOfBirth: z.iso.date().optional(),
     sex: z.enum(Sex).optional(),
-    height: z.int().optional()
+    height: z.int().min(50).max(272).optional()
 });
 
 export const updateUserRequestSchema = createUserRequestSchema.partial().omit({ password: true });
 
-export const userQuerySchema = z.object({
+export const userQuerySchema = paginationQuerySchema.extend({
     id: z.uuid().optional().describe("Filter by user id"),
     username: z.string().optional().describe("Filter by username"),
     email: z.string().optional().describe("Filter by email"),
-    limit: z.coerce.number().int().positive().max(100).optional().describe("Maximum results"),
-    offset: z.coerce.number().int().nonnegative().optional().describe("Results to skip"),
     sortBy: z.enum(["username", "email", "firstName", "lastName"]).optional(),
-    sortDirection: z.enum(["ASC", "DESC"]).optional(),
 });
+
+
 
 //Response Schemas
 export const userResponseSchema = z.object({
@@ -48,7 +50,7 @@ export const userResponseSchema = z.object({
     lastName: z.string().nullable(),
     dateOfBirth: z.date().nullable(),
     sex: z.enum(Sex).nullable(),
-    height: z.number().nullable(),
+    height: z.int().nullable()
 });
 
 //Inferred types

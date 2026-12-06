@@ -11,10 +11,10 @@ export const findById = async (req: Request, res: Response, next: NextFunction) 
     try {
 
         const params = req.validated!.params as MealParams;
-        const meal = await mealService.findById(params.id);
+        const user = req.context.user!;
 
+        const meal = await mealService.findById(params.id, user);
         res.json(meal);
-
     } catch (err) {
         next(err);
     }
@@ -27,8 +27,10 @@ export const findByCriteria = async (req: Request, res: Response, next: NextFunc
         const user = req.context.user!;
 
         const criteria = compact<MealCriteria>({
-            userId: user.role === Role.ADMIN ? query.userId : undefined,
+            userId: user.role === Role.ADMIN ? query.userId : [user.id],
             mealType: query.mealType,
+            mealDateFrom: query.mealDateFrom,
+            mealDateTo: query.mealDateTo
         });
 
         const options: QueryOptions = {

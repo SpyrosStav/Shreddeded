@@ -13,11 +13,11 @@
             <column name="name" type="VARCHAR(100)">
                 <constraints nullable="false" />
             </column>
-            <column name="calories" type="NUMERIC(4,0)" />
-            <column name="protein" type="NUMERIC(5,2)" />
-            <column name="carbs" type="NUMERIC(5,2)" />
-            <column name="fat" type="NUMERIC(5,2)" />
-            <column name="fiber" type="NUMERIC(5,2)" />
+            <column name="calories" type="DOUBLE PRECISION" />
+            <column name="protein" type="DOUBLE PRECISION" />
+            <column name="carbs" type="DOUBLE PRECISION" />
+            <column name="fat" type="DOUBLE PRECISION" />
+            <column name="fiber" type="DOUBLE PRECISION" />
             <column name="user_id" type="UUID" />
             <column name="created_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP" />
             <column name="updated_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP" />
@@ -69,22 +69,18 @@
             <column name="meal_id" type="UUID">
                 <constraints nullable="false" />
             </column>
-            <column name="food_id" type="UUID" />
-            <column name="quantity" type="INTEGER"></column>
-            <column name="quantity_unit" type="VARCHAR(20)"></column>
-            <column name="calories" type="NUMERIC(6,0)">
+            <column name="food_id" type="UUID">
                 <constraints nullable="false" />
             </column>
-            <column name="protein" type="NUMERIC(6,2)">
+            <column name="quantity" type="INTEGER">
                 <constraints nullable="false" />
             </column>
-            <column name="carbs" type="NUMERIC(6,2)">
-                <constraints nullable="false" />
-            </column>
-            <column name="fat" type="NUMERIC(6,2)">
-                <constraints nullable="false" />
-            </column>
-            <column name="fiber" type="NUMERIC(6,2)" />
+            <column name="quantity_unit" type="VARCHAR(20)" />
+            <column name="calories" type="DOUBLE PRECISION" />
+            <column name="protein" type="DOUBLE PRECISION" />
+            <column name="carbs" type="DOUBLE PRECISION" />
+            <column name="fat" type="DOUBLE PRECISION" />
+            <column name="fiber" type="DOUBLE PRECISION" />
             <column name="created_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP" />
             <column name="updated_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP" />
         </createTable>
@@ -102,7 +98,7 @@
             baseTableName="meal_item" baseColumnNames="food_id"
             referencedTableName="food" referencedColumnNames="id"
             constraintName="fk_meal_item_food_id"
-            onDelete="SET NULL"
+            onDelete="NO ACTION"
         />
     </changeSet>
 
